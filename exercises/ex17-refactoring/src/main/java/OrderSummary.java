@@ -68,7 +68,8 @@ public class OrderSummary {
     double tax = taxable * TAX_RATE;
     double total = taxable + tax;
 
-    return formatReport(customer, itemNames, itemPrices, premiumCount, subtotal, discount, tax, total);
+    return formatItems(customer, itemNames, itemPrices, premiumCount)
+        + formatTotals(subtotal, discount, tax, total);
   }
 
   private static double calculateSubtotal(double[] itemPrices) {
@@ -86,7 +87,6 @@ public class OrderSummary {
         premiumCount++;
       }
     }
-
     return premiumCount;
   }
 
@@ -94,21 +94,23 @@ public class OrderSummary {
     return String.format(Locale.US, "%s: $%.2f\n", name, price);
   }
 
-  private static String formatReport(
-      String customer, String[] itemNames, double[] itemPrices, int premiumCount,
-      double subtotal, double discount, double tax, double total) {
+  private static String formatItems(
+      String customer, String[] itemNames, double[] itemPrices, int premiumCount) {
     StringBuilder report = new StringBuilder();
     report.append("Order summary for ").append(customer).append("\n");
     report.append("----------------------\n");
     for (int i = 0; i < itemNames.length; i++) {
       report.append(formatItemLine(itemNames[i], itemPrices[i]));
     }
-    report.append(String.format(Locale.US, "Items: %d\n", itemNames.length));
-    report.append(String.format(Locale.US, "Premium items: %d\n", premiumCount));
-    report.append(String.format(Locale.US, "Subtotal: $%.2f\n", subtotal));
-    report.append(String.format(Locale.US, "Discount: $%.2f\n", discount));
-    report.append(String.format(Locale.US, "Tax: $%.2f\n", tax));
-    report.append(String.format(Locale.US, "Total: $%.2f", total));
+    report.append("Items: ").append(itemNames.length).append("\n");
+    report.append("Premium items: ").append(premiumCount).append("\n");
     return report.toString();
+  }
+
+  private static String formatTotals(double subtotal, double discount, double tax, double total) {
+    return String.format(
+        Locale.US,
+        "Subtotal: $%.2f\nDiscount: $%.2f\nTax: $%.2f\nTotal: $%.2f",
+        subtotal, discount, tax, total);
   }
 }
