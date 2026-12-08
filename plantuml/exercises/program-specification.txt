@@ -1,0 +1,56 @@
+Chapter 8, question 1 — Library model
+
+The candidate classes are Library, Item, Member, Librarian and Hold. A hold
+persists after the request and connects a member to one specific item.
+ReferenceItem and LendingItem inherit the title and unique catalogue number
+from Item. Only LendingItem implements Borrowable, so a reference item cannot
+be passed to a member's borrow or placeHold operation.
+
+The title, catalogue number and member number identify or describe objects.
+The catalogue is the library's collection of items. Books and DVDs share
+borrowing behaviour, so loanPeriodDays stores the difference (21 or 7).
+A week is a unit. The current borrower records the active loan. The late fee
+is a money amount on Member. A separate Loan or Fee would be useful if the
+library needed a history. Member and Librarian have distinct responsibilities
+and the specification gives them no shared identity field or operation.
+
+Library looks up members at login and finds items by catalogue number.
+Librarian asks Library to add an item, which checks catalogue-number
+uniqueness. Librarian waives a fee by asking Member to clear the balance.
+Member requests a loan or hold. LendingItem checks availability, records
+the borrower on checkout and keeps the holds for that item.
+
+Question 2 — Placing a hold
+
+1. Library identifies the signed-in Member and looks up the requested Item.
+2. Member requests a hold on the selected Borrowable, passing itself as
+   the requester. A ReferenceItem cannot participate in this step.
+3. LendingItem checks its current borrower. If there is none, it declines
+   the request and leaves the list of holds unchanged.
+4. LendingItem creates a Hold for the requesting Member, adds it to its
+   own holds and returns it to Member. The current borrower stays the same.
+
+LendingItem can answer isOnLoan locally by checking its borrower. This
+keeps the check next to the action it governs. Alternatively, Library
+could maintain a central index of active loans by catalogue number. That
+would simplify reporting across items but require a lookup on every hold
+and coordinated updates at checkout and return.
+
+Question 3 — Reserve a study room
+
+Primary actor: a student.
+Preconditions: the student is signed in and has selected a room, date and time.
+Trigger: the student submits the reservation request.
+Success: the selected slot is reserved for that student exactly once and the
+student sees a confirmation with the room, date and time.
+
+1. The student requests the selected room for the chosen time.
+2. The system checks for an overlapping booking and reserves the slot in
+   one operation if it is still available.
+3. The system displays the reservation confirmation.
+
+2a. Someone else booked the room after selection. The system reports that
+    the slot is unavailable and offers another selection. The existing
+    booking stands and the request creates no reservation.
+2b. The selected time has already passed by submission. The system asks
+    the student to choose a future time and creates no reservation.
